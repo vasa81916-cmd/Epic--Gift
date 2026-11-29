@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Epic Gift — Games & Cases</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="profile-trigger" id="avatarTap" title="Нажми 10 раз для входа">
+      <img id="avatarImg" class="avatar hidden" alt="Avatar" />
+      <div id="avatarFallback" class="avatar avatar-fallback">EG</div>
+      <div class="user-meta">
+        <div id="userName" class="user-name">Player</div>
+        <div class="user-sub">Epic Gift Studio</div>
+      </div>
+    </div>
+    <div class="balance-pill" id="balanceDisplay">1 000 ⭐</div>
+  </header>
+
+  <main class="container">
+    <!-- РАЗДЕЛ КЕЙСОВ И РУЛЕТКИ -->
+    <section id="tab-cases" class="tab-panel active">
+      <div id="rouletteStage" class="card roulette-card hidden">
+        <div class="card-head">
+          <h2>Рулетка кейса</h2>
+          <span id="rouletteStatus" class="badge">Крутим...</span>
+        </div>
+        <div class="pointer">▼</div>
+        <div id="rouletteTrack" class="roulette-track"></div>
+        <div id="winBanner" class="win-banner hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Кейсы</h2>
+          <span class="muted">Выбери кейс</span>
+        </div>
+        <div id="casesGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ МИНИ-ИГР С ФИЗИКОЙ -->
+    <section id="tab-games" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Star Drop — Физика падения</h2>
+          <button class="chip-btn" id="startDropBtn">Старт (50 ⭐)</button>
+        </div>
+        <p class="muted small-gap">Лови падающие звёзды и подарки с гравитацией и отскоком. Очки превращаются в звёзды!</p>
+        <div id="physicsArena" class="physics-arena">
+          <div id="arenaScore" class="arena-hud">Счёт: 0 | Время: 15с</div>
+          <div id="catcher" class="catcher">🧺</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Dice Bounce — Бросок с физикой</h2>
+          <button class="chip-btn" id="rollDiceBtn">Бросить (100 ⭐)</button>
+        </div>
+        <p class="muted small-gap">Кубик отскакивает от стенок арены — чем выше энергия броска, тем круче множитель.</p>
+        <div id="diceArena" class="dice-arena">
+          <div id="bouncingDie" class="bouncing-die">🎲</div>
+        </div>
+        <div id="diceResult" class="muted center-text small-gap">Нажми «Бросить», чтобы запустить кубик</div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ ИНВЕНТАРЯ -->
+    <section id="tab-inventory" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Инвентарь</h2>
+          <span id="invCount" class="muted">0 шт.</span>
+        </div>
+        <div id="inventoryGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ ПРОФИЛЯ И АДМИНКИ -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="card">
+        <h2>Профиль</h2>
+        <div class="form-stack">
+          <input type="text" id="nameInput" placeholder="Введите новое имя" />
+          <label class="upload-box">
+            <span>Загрузить аватарку из галереи</span>
+            <input type="file" accept="image/*" id="avatarFileInput" hidden />
+          </label>
+          <button class="btn-primary" id="saveProfileBtn">Сохранить профиль</button>
+          <button class="btn-secondary" id="claimBonusBtn">Получить +500 ⭐</button>
+        </div>
+      </div>
+
+      <div id="adminCard" class="card admin-card hidden">
+        <div class="card-head">
+          <h2 class="admin-title">Админ-панель</h2>
+          <span class="badge admin-badge">ADMIN</span>
+        </div>
+
+        <div class="form-stack">
+          <div class="sub-label">Новый кейс</div>
+          <input type="text" id="caseNameInput" placeholder="Название кейса" />
+          <input type="number" id="casePriceInput" placeholder="Цена в звёздах" />
+          <label class="upload-box">
+            <span id="caseImgLabel">Фото кейса из галереи</span>
+            <input type="file" accept="image/*" id="caseImgInput" hidden />
+          </label>
+          <button class="btn-primary" id="addCaseBtn">Создать кейс</button>
+
+          <div class="divider"></div>
+
+          <div class="sub-label">Новый предмет / NFT в дроп</div>
+          <input type="text" id="giftNameInput" placeholder="Название подарка / NFT" />
+          <input type="number" id="giftPriceInput" placeholder="Цена продажи (⭐)" />
+          <label class="upload-box">
+            <span id="giftImgLabel">Фото подарка из галереи</span>
+            <input type="file" accept="image/*" id="giftImgInput" hidden />
+          </label>
+          <button class="btn-primary" id="addGiftBtn">Добавить в дроп</button>
+
+          <div class="divider"></div>
+
+          <div class="sub-label">Выдать звёзды себе</div>
+          <div class="row-gap">
+            <input type="number" id="adminStarsInput" placeholder="Количество ⭐" />
+            <button class="btn-secondary compact-btn" id="giveStarsBtn">Выдать</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="cases">Кейсы</button>
+    <button class="nav-btn" data-tab="games">Игры</button>
+    <button class="nav-btn" data-tab="inventory">Вещи</button>
+    <button class="nav-btn" data-tab="profile">Профиль</button>
+  </nav>
+
+  <script src="./games.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
