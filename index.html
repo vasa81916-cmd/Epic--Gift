@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>EPIC GIFT — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #070911;
-      --panel: rgba(18, 24, 42, 0.86);
-      --panel-2: #172038;
+      --panel: rgba(18, 24, 42, 0.88);
       --line: rgba(125, 211, 252, 0.18);
       --txt: #f8fafc;
       --sub: #94a3b8;
@@ -129,6 +129,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
@@ -146,6 +147,71 @@
       background: rgba(56, 189, 248, 0.16);
       color: var(--cyan);
       border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+
+    .turbo-btn {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #1b2542;
+      color: var(--sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .turbo-btn.on {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      border-color: #fde047;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    .wheel-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 4px;
+    }
+
+    .flapper-wrap {
+      position: relative;
+      z-index: 6;
+      margin-bottom: -14px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+    }
+
+    .flapper {
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 28px solid var(--gold);
+      transform-origin: 50% 4px;
+      transition: transform 0.04s linear;
+    }
+
+    #wheelCanvas {
+      width: 276px;
+      height: 276px;
+      max-width: 100%;
+      display: block;
+      border-radius: 50%;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25), inset 0 0 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .win-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      text-align: center;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #86efac;
     }
 
     .grid-2 {
@@ -161,10 +227,6 @@
       padding: 12px;
       text-align: center;
       transition: transform 0.15s ease, box-shadow 0.2s ease;
-    }
-
-    .box-card:hover {
-      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.18);
     }
 
     .box-card:active { transform: scale(0.96); }
@@ -209,77 +271,6 @@
       box-shadow: 0 6px 18px rgba(34, 197, 94, 0.3);
     }
 
-    .btn-red {
-      background: linear-gradient(90deg, #dc2626, #ef4444);
-    }
-
-    .roulette-wrap {
-      position: relative;
-      margin-bottom: 14px;
-    }
-
-    .marker {
-      text-align: center;
-      color: var(--gold);
-      font-size: 20px;
-      line-height: 1;
-      margin-bottom: 4px;
-      text-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
-    }
-
-    .strip {
-      display: flex;
-      gap: 10px;
-      overflow: hidden;
-      padding: 10px;
-      border-radius: 16px;
-      background: #090e1c;
-      border: 1px solid var(--line);
-    }
-
-    .slot {
-      min-width: 92px;
-      flex-shrink: 0;
-      background: #17213b;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 8px;
-      text-align: center;
-    }
-
-    .slot.win {
-      border-color: var(--green);
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.55);
-      transform: scale(1.05);
-    }
-
-    .slot img {
-      width: 56px;
-      height: 56px;
-      border-radius: 10px;
-      object-fit: cover;
-      margin-bottom: 4px;
-    }
-
-    .slot-t {
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .win-box {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 14px;
-      text-align: center;
-      font-weight: 800;
-      background: rgba(34, 197, 94, 0.16);
-      border: 1px solid rgba(34, 197, 94, 0.5);
-      color: #86efac;
-    }
-
     .phys-canvas {
       width: 100%;
       height: 220px;
@@ -288,6 +279,66 @@
       border: 1px solid var(--line);
       display: block;
       touch-action: none;
+    }
+
+    .plinko-canvas {
+      width: 100%;
+      height: 250px;
+      border-radius: 16px 16px 8px 8px;
+      background: linear-gradient(180deg, #090e1c, #131d38);
+      border: 1px solid var(--line);
+      display: block;
+      touch-action: none;
+    }
+
+    .plinko-slots {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .p-slot {
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      border: 1px solid var(--line);
+      background: #17213b;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .p-slot.lo {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .p-slot.mid {
+      border-color: rgba(168, 85, 247, 0.55);
+      background: rgba(168, 85, 247, 0.16);
+    }
+
+    .p-slot.hi {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(251, 191, 36, 0.16);
+    }
+
+    .p-slot.hit {
+      transform: scale(1.07);
+      border-color: var(--green);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+    }
+
+    .p-mult {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .p-chance {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-top: 2px;
     }
 
     .sub {
@@ -441,22 +492,31 @@
       <div class="bal-pill" id="balPill">1 000 ⭐</div>
     </header>
 
-    <!-- 1. КЕЙСЫ -->
+    <!-- 1. КЕЙСЫ И КОЛЕСО ФОРТУНЫ -->
     <section id="v-cases" class="view active">
-      <div id="rouletteBox" class="card roulette-wrap hidden">
+      <div id="wheelBox" class="card">
         <div class="card-top">
-          <div class="card-title">🎁 Рулетка</div>
-          <span class="pill" id="rStatus">Крутим</span>
+          <div class="card-title">🎡 Колесо фортуны</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="turboBtn" type="button" class="turbo-btn">⚡ Быстро</button>
+            <span class="pill" id="wStatus">Готово</span>
+          </div>
         </div>
-        <div class="marker">▼</div>
-        <div id="rStrip" class="strip"></div>
-        <div id="rWin" class="win-box hidden"></div>
+
+        <div class="wheel-stage">
+          <div class="flapper-wrap">
+            <div id="flapper" class="flapper"></div>
+          </div>
+          <canvas id="wheelCanvas" width="276" height="276"></canvas>
+        </div>
+
+        <div id="wWin" class="win-box hidden"></div>
       </div>
 
       <div class="card">
         <div class="card-top">
           <div class="card-title">✨ Кейсы</div>
-          <span class="pill">Дроп</span>
+          <span class="pill">Выбор кейса</span>
         </div>
         <div id="casesList" class="grid-2"></div>
       </div>
@@ -464,13 +524,13 @@
 
     <!-- 2. ИГРЫ И ФИЗИКА -->
     <section id="v-games" class="view">
-      <!-- Физика шаров/подарков -->
+      <!-- Физика шаров -->
       <div class="card">
         <div class="card-top">
           <div class="card-title">⚡ Физика шаров</div>
-          <span class="pill" id="physScore">0 ⭐</span>
+          <span class="pill" id="physScore">+0 ⭐</span>
         </div>
-        <p class="sub">Тапай по арене или тяни — шары отскакивают от стенок с гравитацией, сталкиваются друг с другом и приносят звёзды.</p>
+        <p class="sub">Тапай по арене — шары отскакивают с гравитацией и сталкиваются друг с другом.</p>
         <canvas id="physCanvas" class="phys-canvas"></canvas>
         <div class="row" style="margin-top:10px;margin-bottom:0;">
           <button class="btn" id="spawnBallBtn">Запустить шар (30 ⭐)</button>
@@ -478,7 +538,46 @@
         </div>
       </div>
 
-      <!-- Мины -->
+      <!-- Плинко с физикой и шансами -->
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">🎯 Plinko — Физика и шансы</div>
+          <span class="pill" id="plinkoLast">+0 ⭐</span>
+        </div>
+        <p class="sub">Шарик падает сквозь пины с физикой отскока и попадает в лунки с шансами и множителями.</p>
+
+        <div class="row">
+          <input type="number" id="pBet" value="100" min="10" placeholder="Ставка (⭐)" />
+          <button class="btn" id="pDropBtn">Кинуть шар</button>
+        </div>
+
+        <canvas id="plinkoCanvas" class="plinko-canvas"></canvas>
+
+        <div id="plinkoSlots" class="plinko-slots">
+          <div class="p-slot hi">
+            <div class="p-mult">6x</div>
+            <div class="p-chance">50%</div>
+          </div>
+          <div class="p-slot mid">
+            <div class="p-mult">4x</div>
+            <div class="p-chance">65%</div>
+          </div>
+          <div class="p-slot lo">
+            <div class="p-mult">2x</div>
+            <div class="p-chance">75%</div>
+          </div>
+          <div class="p-slot mid">
+            <div class="p-mult">4x</div>
+            <div class="p-chance">65%</div>
+          </div>
+          <div class="p-slot hi">
+            <div class="p-mult">6x</div>
+            <div class="p-chance">50%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Мины 5x5 -->
       <div class="card">
         <div class="card-top">
           <div class="card-title">💣 Мины 5×5</div>
@@ -497,7 +596,7 @@
         <div id="mInfo" class="sub" style="text-align:center;margin-bottom:0;">Нажми «Старт» для начала раунда</div>
       </div>
 
-      <!-- Краш -->
+      <!-- Ракета Crash -->
       <div class="card">
         <div class="card-top">
           <div class="card-title">🚀 Ракета Crash</div>
@@ -577,6 +676,18 @@
   </nav>
 
   <script>
+    // TELEGRAM MINI APP HOOKS
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+    function vibe(style = 'light') {
+      try {
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style);
+      } catch {}
+    }
+
     // 1. СНЕГ НА ЭКРАНЕ
     (() => {
       const c = document.getElementById('snowCanvas');
@@ -587,16 +698,16 @@
         w = c.width = window.innerWidth;
         h = c.height = window.innerHeight;
       });
-      const flakes = Array.from({ length: 70 }, () => ({
+      const flakes = Array.from({ length: 65 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 1.2 + Math.random() * 2.8,
-        vy: 0.7 + Math.random() * 1.6,
+        r: 1.2 + Math.random() * 2.6,
+        vy: 0.7 + Math.random() * 1.5,
         vx: -0.4 + Math.random() * 0.8
       }));
       function drawSnow() {
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
         for (const f of flakes) {
           f.y += f.vy;
           f.x += f.vx + Math.sin(f.y * 0.01) * 0.25;
@@ -613,24 +724,28 @@
     })();
 
     // 2. СОСТОЯНИЕ И ДАННЫЕ
-    const KEY = 'epic_gift_snow_v1';
+    const KEY = 'epic_gift_complete_v3';
     const svgArt = (emoji, a, b) =>
       'data:image/svg+xml;utf8,' +
       encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${a}"/><stop offset="100%" stop-color="${b}"/></linearGradient></defs><rect width="140" height="140" rx="28" fill="url(#g)"/><text x="50%" y="56%" font-size="60" text-anchor="middle" dominant-baseline="middle">${emoji}</text></svg>`);
 
+    const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+
     const initState = {
       balance: 1000,
-      name: 'Player',
-      avatar: '',
+      name: tgUser ? (tgUser.first_name || 'Player') : 'Player',
+      avatar: tgUser && tgUser.photo_url ? tgUser.photo_url : '',
       admin: false,
+      turbo: false,
       cases: [
         { id: 1, name: 'Frost Box', price: 100, img: svgArt('❄️', '#0284c7', '#7c3aed') },
         { id: 2, name: 'Hyper Vault', price: 250, img: svgArt('💎', '#9333ea', '#ec4899') }
       ],
       gifts: [
-        { id: 11, name: 'Ice Star', price: 90, img: svgArt('⭐', '#38bdf8', '#2563eb') },
-        { id: 12, name: 'Neon Gem', price: 210, img: svgArt('💠', '#a855f7', '#ec4899') },
-        { id: 13, name: 'Royal Crown', price: 480, img: svgArt('👑', '#f59e0b', '#ef4444') }
+        { id: 11, name: 'Ice Star', price: 85, img: svgArt('⭐', '#38bdf8', '#2563eb') },
+        { id: 12, name: 'Frost Shard', price: 120, img: svgArt('🧊', '#06b6d4', '#3b82f6') },
+        { id: 13, name: 'Neon Gem', price: 240, img: svgArt('💠', '#a855f7', '#ec4899') },
+        { id: 14, name: 'Royal Crown', price: 520, img: svgArt('👑', '#f59e0b', '#ef4444') }
       ],
       inv: []
     };
@@ -657,6 +772,8 @@
       document.getElementById('balPill').textContent = fmt(st.balance);
       document.getElementById('uName').textContent = st.name || 'Player';
       document.getElementById('pName').value = st.name || '';
+      document.getElementById('turboBtn').classList.toggle('on', !!st.turbo);
+
       const img = document.getElementById('avaImg');
       const fb = document.getElementById('avaFallback');
       if (st.avatar) {
@@ -675,7 +792,7 @@
           <img src="${c.img}" alt="${c.name}" />
           <div class="box-name">${c.name}</div>
           <div class="box-price">${fmt(c.price)}</div>
-          <button class="btn" onclick="openBox(${c.id})">Открыть</button>
+          <button class="btn" onclick="openBox(${c.id})">Крутить</button>
         </div>
       `).join('');
 
@@ -687,64 +804,189 @@
           <div class="box-price">${fmt(g.price)}</div>
           <button class="btn btn-dark" onclick="sellItem(${i})">Продать</button>
         </div>
-      `).join('') : '<div class="sub" style="grid-column:1/-1;">Инвентарь пуст — крути кейсы!</div>';
+      `).join('') : '<div class="sub" style="grid-column:1/-1;">Инвентарь пуст — крути колесо!</div>';
     }
 
-    // 3. РУЛЕТКА КЕЙСОВ
+    // 3. КОЛЕСО ФОРТУНЫ С ТОЧКАМИ И ОТБИВАЮЩИМСЯ УГОЛКОМ + БЫСТРЫЙ РЕЖИМ
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const wCtx = wheelCanvas.getContext('2d');
+    const flapperEl = document.getElementById('flapper');
+    const wStatus = document.getElementById('wStatus');
+    const wWin = document.getElementById('wWin');
+
+    let wheelAngle = 0;
+    let flapperAngle = 0;
+    let flapperVel = 0;
+    let wheelSectors = [];
     let spinning = false;
+
+    const palette = ['#1d4ed8', '#6d28d9', '#be185d', '#0369a1', '#7e22ce', '#b45309'];
+
+    function buildSectorsForBox() {
+      const pool = st.gifts.length ? st.gifts : [{ id: 0, name: 'Star', price: 50, img: svgArt('⭐', '#38bdf8', '#2563eb') }];
+      const count = 8;
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        list.push(pool[i % pool.length]);
+      }
+      return list;
+    }
+
+    function drawWheel() {
+      const w = wheelCanvas.width;
+      const h = wheelCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = w / 2 - 14;
+      const sectors = wheelSectors.length ? wheelSectors : buildSectorsForBox();
+      const n = sectors.length;
+      const step = (Math.PI * 2) / n;
+
+      wCtx.clearRect(0, 0, w, h);
+
+      wCtx.beginPath();
+      wCtx.arc(cx, cy, radius + 9, 0, Math.PI * 2);
+      wCtx.fillStyle = '#0f172a';
+      wCtx.fill();
+      wCtx.lineWidth = 3;
+      wCtx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      wCtx.stroke();
+
+      for (let i = 0; i < n; i++) {
+        const a0 = wheelAngle + i * step;
+        const a1 = a0 + step;
+        wCtx.beginPath();
+        wCtx.moveTo(cx, cy);
+        wCtx.arc(cx, cy, radius, a0, a1);
+        wCtx.closePath();
+        wCtx.fillStyle = palette[i % palette.length];
+        wCtx.fill();
+        wCtx.lineWidth = 2;
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        wCtx.stroke();
+
+        wCtx.save();
+        wCtx.translate(cx, cy);
+        wCtx.rotate(a0 + step / 2);
+        wCtx.textAlign = 'right';
+        wCtx.fillStyle = '#ffffff';
+        wCtx.font = 'bold 11px -apple-system, sans-serif';
+        const label = (sectors[i].name || 'Gift').slice(0, 11);
+        wCtx.fillText(label, radius - 14, 4);
+        wCtx.restore();
+      }
+
+      for (let i = 0; i < n; i++) {
+        const pinAngle = wheelAngle + i * step;
+        const px = cx + Math.cos(pinAngle) * (radius + 2);
+        const py = cy + Math.sin(pinAngle) * (radius + 2);
+        wCtx.beginPath();
+        wCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+        wCtx.fillStyle = '#fde047';
+        wCtx.fill();
+        wCtx.lineWidth = 1.5;
+        wCtx.strokeStyle = '#090d1a';
+        wCtx.stroke();
+      }
+
+      wCtx.beginPath();
+      wCtx.arc(cx, cy, 22, 0, Math.PI * 2);
+      wCtx.fillStyle = '#090d1a';
+      wCtx.fill();
+      wCtx.lineWidth = 2.5;
+      wCtx.strokeStyle = '#fbbf24';
+      wCtx.stroke();
+    }
+
+    let lastPinIndex = null;
+    function updateFlapper(dt) {
+      const sectors = wheelSectors.length ? wheelSectors : buildSectorsForBox();
+      const step = (Math.PI * 2) / sectors.length;
+      const topAngle = -Math.PI / 2;
+      const rel = (((topAngle - wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const pinIdx = Math.floor(rel / step);
+
+      if (lastPinIndex !== null && pinIdx !== lastPinIndex) {
+        flapperAngle = Math.max(flapperAngle, 28);
+        flapperVel = -140;
+        vibe('light');
+      }
+      lastPinIndex = pinIdx;
+
+      const springK = 220;
+      const damping = 16;
+      const acc = -springK * flapperAngle - damping * flapperVel;
+      flapperVel += acc * dt;
+      flapperAngle += flapperVel * dt;
+      flapperEl.style.transform = `rotate(${flapperAngle.toFixed(1)}deg)`;
+    }
+
+    let lastWTime = performance.now();
+    function wheelIdleLoop(now) {
+      const dt = Math.min(0.032, (now - lastWTime) / 1000);
+      lastWTime = now;
+      updateFlapper(dt);
+      drawWheel();
+      requestAnimationFrame(wheelIdleLoop);
+    }
+    requestAnimationFrame(wheelIdleLoop);
+
+    document.getElementById('turboBtn').onclick = () => {
+      st.turbo = !st.turbo;
+      vibe('medium');
+      save();
+    };
+
     window.openBox = function(id) {
       if (spinning) return;
       const box = st.cases.find(x => x.id === id);
       if (!box) return;
       if (st.balance < box.price) return alert('Недостаточно звёзд!');
-      if (!st.gifts.length) return alert('Нет предметов в дропе!');
 
       st.balance -= box.price;
       spinning = true;
+      wheelSectors = buildSectorsForBox();
+      wStatus.textContent = st.turbo ? 'Турбо ⚡' : 'Крутим...';
+      wWin.classList.add('hidden');
+      vibe('medium');
       save();
 
-      const win = st.gifts[Math.floor(Math.random() * st.gifts.length)];
-      const rBox = document.getElementById('rouletteBox');
-      const strip = document.getElementById('rStrip');
-      const winEl = document.getElementById('rWin');
-      const stEl = document.getElementById('rStatus');
+      const n = wheelSectors.length;
+      const step = (Math.PI * 2) / n;
+      const winIdx = Math.floor(Math.random() * n);
+      const winner = wheelSectors[winIdx];
 
-      rBox.classList.remove('hidden');
-      winEl.classList.add('hidden');
-      stEl.textContent = 'Крутим';
+      const sectorCenter = winIdx * step + step / 2;
+      const desiredMod = (((-Math.PI / 2 - sectorCenter) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      let delta = desiredMod - currentMod;
+      if (delta < 0) delta += Math.PI * 2;
 
-      const target = 22;
-      const list = Array.from({ length: 30 }, (_, i) => i === target ? win : st.gifts[i % st.gifts.length]);
-      strip.innerHTML = list.map((it, idx) => `
-        <div class="slot" data-i="${idx}">
-          <img src="${it.img}" alt="${it.name}" />
-          <div class="slot-t">${it.name}</div>
-        </div>
-      `).join('');
-      strip.scrollLeft = 0;
-
-      const dest = Math.max(0, target * 102 - Math.max(0, (strip.clientWidth - 92) / 2));
+      const spins = st.turbo ? 3 : 6;
+      const startAngle = wheelAngle;
+      const targetAngle = wheelAngle + spins * Math.PI * 2 + delta;
+      const duration = st.turbo ? 680 : 2500;
       const t0 = performance.now();
-      const dur = 2200;
 
-      function frame(now) {
-        const p = Math.min(1, (now - t0) / dur);
-        const ease = 1 - Math.pow(1 - p, 4);
-        strip.scrollLeft = dest * ease;
+      function spinStep(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, st.turbo ? 3 : 4);
+        wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+
         if (p < 1) {
-          requestAnimationFrame(frame);
+          requestAnimationFrame(spinStep);
         } else {
-          const el = strip.querySelector(`[data-i="${target}"]`);
-          if (el) el.classList.add('win');
-          stEl.textContent = 'Готово';
-          winEl.classList.remove('hidden');
-          winEl.textContent = `Выпало: ${win.name} (+${win.price} ⭐)`;
-          st.inv.unshift({ ...win, uid: Date.now() + Math.random() });
+          wheelAngle = targetAngle;
           spinning = false;
+          wStatus.textContent = 'Готово';
+          wWin.classList.remove('hidden');
+          wWin.textContent = `Выпало: ${winner.name} (+${winner.price} ⭐)`;
+          st.inv.unshift({ ...winner, uid: Date.now() + Math.random() });
+          vibe('heavy');
           save();
         }
       }
-      requestAnimationFrame(frame);
+      requestAnimationFrame(spinStep);
     };
 
     window.sellItem = function(i) {
@@ -877,7 +1119,156 @@
       requestAnimationFrame(step);
     })();
 
-    // 5. ИГРА МИНЫ 5x5
+    // 5. ПЛИНКО С ФИЗИКОЙ ОТСКОКА И ЯЧЕЙКАМИ ШАНСОВ
+    (() => {
+      const cv = document.getElementById('plinkoCanvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const dropBtn = document.getElementById('pDropBtn');
+      const lastEl = document.getElementById('plinkoLast');
+      const slotEls = Array.from(document.querySelectorAll('#plinkoSlots .p-slot'));
+
+      const slotsConfig = [
+        { mult: 6, chance: 0.50 },
+        { mult: 4, chance: 0.65 },
+        { mult: 2, chance: 0.75 },
+        { mult: 4, chance: 0.65 },
+        { mult: 6, chance: 0.50 }
+      ];
+
+      let pegs = [];
+      let balls = [];
+
+      function buildPegs() {
+        cv.width = cv.clientWidth || 320;
+        cv.height = cv.clientHeight || 250;
+        pegs = [];
+        const rows = 6;
+        const topPad = 26;
+        const bottomPad = 24;
+        const usableH = cv.height - topPad - bottomPad;
+        const rowGap = usableH / Math.max(1, rows - 1);
+
+        for (let r = 0; r < rows; r++) {
+          const cols = r + 3;
+          const spacing = Math.min(44, (cv.width - 40) / Math.max(1, cols - 1));
+          const rowWidth = (cols - 1) * spacing;
+          const startX = (cv.width - rowWidth) / 2;
+          const y = topPad + r * rowGap;
+
+          for (let c = 0; c < cols; c++) {
+            pegs.push({ x: startX + c * spacing, y, r: 4.2 });
+          }
+        }
+      }
+
+      buildPegs();
+      window.addEventListener('resize', buildPegs);
+
+      function highlightSlot(idx) {
+        slotEls.forEach((el, i) => el.classList.toggle('hit', i === idx));
+        setTimeout(() => {
+          if (slotEls[idx]) slotEls[idx].classList.remove('hit');
+        }, 550);
+      }
+
+      dropBtn.addEventListener('click', () => {
+        const bet = Math.floor(Number(document.getElementById('pBet').value));
+        if (!bet || bet < 10) return alert('Минимальная ставка — 10 ⭐');
+        if (st.balance < bet) return alert('Недостаточно звёзд!');
+
+        st.balance -= bet;
+        save();
+        vibe('light');
+
+        balls.push({
+          x: cv.width / 2 + (-14 + Math.random() * 28),
+          y: 10,
+          vx: (-35 + Math.random() * 70),
+          vy: 30,
+          r: 8.5,
+          bet
+        });
+      });
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.03, (now - last) / 1000);
+        last = now;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        for (const p of pegs) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fill();
+        }
+
+        const gravity = 470;
+        const floorY = cv.height - 12;
+
+        for (let i = balls.length - 1; i >= 0; i--) {
+          const b = balls[i];
+          b.vy += gravity * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+
+          if (b.x - b.r < 6) { b.x = 6 + b.r; b.vx = Math.abs(b.vx) * 0.78; }
+          if (b.x + b.r > cv.width - 6) { b.x = cv.width - 6 - b.r; b.vx = -Math.abs(b.vx) * 0.78; }
+
+          for (const p of pegs) {
+            const dx = b.x - p.x;
+            const dy = b.y - p.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = b.r + p.r;
+            if (dist > 0 && dist < minDist) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              b.x = p.x + nx * (minDist + 0.5);
+              b.y = p.y + ny * (minDist + 0.5);
+              const dot = b.vx * nx + b.vy * ny;
+              b.vx = (b.vx - 2 * dot * nx) * 0.76 + (-22 + Math.random() * 44);
+              b.vy = (b.vy - 2 * dot * ny) * 0.76;
+              vibe('light');
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          if (b.y + b.r >= floorY) {
+            const idx = Math.min(
+              slotsConfig.length - 1,
+              Math.max(0, Math.floor((b.x / cv.width) * slotsConfig.length))
+            );
+            const cfg = slotsConfig[idx];
+            const won = Math.random() <= cfg.chance;
+            const payout = won ? b.bet * cfg.mult : 0;
+
+            if (payout > 0) {
+              st.balance += payout;
+              save();
+            }
+
+            highlightSlot(idx);
+            lastEl.textContent = won ? `+${payout} ⭐ (${cfg.mult}x)` : `0 ⭐`;
+            vibe(won ? 'medium' : 'heavy');
+            balls.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+
+    // 6. ИГРА МИНЫ 5x5
     (() => {
       const board = document.getElementById('mBoard');
       const startBtn = document.getElementById('mStart');
@@ -886,7 +1277,6 @@
       const infoEl = document.getElementById('mInfo');
 
       let active = false, mines = new Set(), safe = 0, bet = 0, mCount = 3;
-
       const mult = (s, m) => s ? Number((1 + s * 0.25 * (1 + m / 20)).toFixed(2)) : 1;
 
       function paint(showAll = false) {
@@ -912,6 +1302,7 @@
                 takeBtn.disabled = true;
                 multEl.textContent = 'x1.00';
                 infoEl.textContent = `Взрыв! Потеряно ${bet} ⭐`;
+                vibe('heavy');
                 paint(true);
               } else {
                 btn.classList.add('gem');
@@ -921,6 +1312,7 @@
                 multEl.textContent = `x${x.toFixed(2)}`;
                 takeBtn.disabled = false;
                 infoEl.textContent = `Кристаллов: ${safe} | Выигрыш: ${Math.floor(bet * x)} ⭐`;
+                vibe('light');
               }
             };
           }
@@ -954,12 +1346,13 @@
         multEl.textContent = 'x1.00';
         st.balance += win;
         infoEl.textContent = `Забрал +${win} ⭐!`;
+        vibe('medium');
         save();
         paint(true);
       };
     })();
 
-    // 6. ИГРА CRASH
+    // 7. ИГРА CRASH
     (() => {
       const mEl = document.getElementById('cMult');
       const sEl = document.getElementById('cStatus');
@@ -992,6 +1385,7 @@
             startBtn.disabled = false;
             mEl.classList.add('crashed');
             sEl.textContent = `Взрыв на x${crashAt.toFixed(2)}!`;
+            vibe('heavy');
           }
         }, 90);
       };
@@ -1005,11 +1399,12 @@
         const win = Math.floor(bet * cur);
         st.balance += win;
         sEl.textContent = `Забрал на x${cur.toFixed(2)}: +${win} ⭐!`;
+        vibe('medium');
         save();
       };
     })();
 
-    // 7. НАВИГАЦИЯ, ПРОФИЛЬ И АДМИНКА (10 ТАПОВ -> burmalbba)
+    // 8. НАВИГАЦИЯ, ПРОФИЛЬ И АДМИНКА (10 ТАПОВ -> burmalbba)
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
@@ -1095,6 +1490,7 @@
     };
 
     render();
+    drawWheel();
   </script>
 </body>
 </html>
